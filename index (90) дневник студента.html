@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Электронный дневник ученика</title>
+<style>
+:root{--navy:#142237;--blue:#287cb4;--teal:#1ba69e;--purple:#7656b5;--cream:#f6f5f0;--ink:#0e1a28;--muted:#45566c;--green:#167750;--red:#b64242;--amber:#b07a1e}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5;font-size:16px}
+header{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+header h1{font-size:20px;margin:0}
+header .sub{font-size:13.5px;color:#bcd0e4;margin-top:4px}
+main{max-width:820px;margin:0 auto;padding:18px 14px 60px}
+.meta{background:#fff;border-radius:12px;border-left:5px solid var(--blue);padding:12px 16px;margin:14px 0;display:flex;flex-wrap:wrap;gap:10px 12px;font-size:14.5px;align-items:center}
+.meta label{display:flex;align-items:center;gap:8px;font-weight:bold;color:var(--navy)}
+.meta input{font:inherit;border:1px solid #c9d2dd;border-radius:8px;padding:5px 9px;width:130px;background:#fbfcfe}
+.lessonchips{display:flex;gap:6px}
+.legend{background:#fff;border-radius:12px;border-left:5px solid var(--teal);padding:10px 16px;margin:14px 0;font-size:14px;color:var(--muted)}
+.row{background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(20,34,55,.1);margin:10px 0;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row.permanent{border-left:5px solid var(--purple)}
+body.lesson-off .row{opacity:.55}
+.cells{display:flex;gap:6px;flex:0 0 auto}
+.cell{border:2px solid #c9d2dd;background:#fbfcfe;border-radius:9px;padding:6px 10px;font-size:13.5px;font-weight:bold;color:var(--muted);cursor:pointer;user-select:none;font-family:Arial;white-space:nowrap}
+.cell.done.on,.cell.sent.on{background:var(--green);border-color:var(--green);color:#fff}
+.cell.not.on,.cell.notsent.on{background:var(--red);border-color:var(--red);color:#fff}
+.task{flex:1 1 150px;font-size:16.5px;min-width:140px}
+.task small{display:block;color:var(--muted);font-size:12.5px}
+.task[contenteditable]:focus{outline:2px dashed var(--blue);outline-offset:3px;border-radius:6px}
+.chip{border:2px solid #d6dce5;background:#f1f3f7;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:bold;color:var(--muted);cursor:pointer;user-select:none;font-family:Arial;white-space:nowrap}
+.chip.cancel.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip.vac.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.pay.on{background:var(--amber);border-color:var(--amber);color:#fff}
+.sect{color:var(--navy);font-size:19px;border-bottom:3px solid var(--teal);padding-bottom:4px;margin:26px 0 10px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-weight:bold;font-size:14px;cursor:pointer;font-family:Arial}
+.btn.gray{background:#64748c}
+footer{max-width:820px;margin:0 auto;padding:0 16px 40px;font-size:13.5px;color:var(--muted)}
+@media print{header{position:static}.toolbar{display:none}.row{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Электронный дневник</h1>
+  <div class="sub">Отмечай задания и следи за своим прогрессом</div>
+</header>
+<main>
+  <div class="meta">
+    <label>Ученик: <input id="f-name" data-k="name" placeholder="имя"></label>
+    <label>Урок №: <input id="f-lesson" data-k="lesson" placeholder="12" style="width:70px"></label>
+    <label>Дата: <input id="f-date" data-k="date" placeholder="дд.мм" style="width:84px"></label>
+    <div class="lessonchips">
+      <span class="chip cancel" data-k="lesson-cancel" data-dim="1">отмена</span>
+      <span class="chip vac" data-k="lesson-vac" data-dim="1">каникулы</span>
+      <span class="chip pay" data-k="lesson-pay">оплата</span>
+    </div>
+  </div>
+
+  <div class="legend">
+    Слева у каждого пункта — клетки <b style="color:var(--green)">сделано</b> / <b style="color:var(--red)">не сделано</b> (нажми одну из них).
+    Текст пункта можно изменить — нажми на него и впиши задание. Отметки сохраняются на этом устройстве.
+  </div>
+
+  <div class="sect">Домашнее задание</div>
+  <div id="hwlist"></div>
+
+  <div class="sect">Постоянные задания</div>
+
+  <div class="row permanent" id="row-diary">
+    <div class="cells">
+      <span class="cell done" data-k="diary-done" data-pair="diary-not">✔ сделано</span>
+      <span class="cell not" data-k="diary-not" data-pair="diary-done">✘ не сделано</span>
+    </div>
+    <div class="task" contenteditable="true" spellcheck="false">My Diary<small>постоянное задание</small></div>
+  </div>
+
+  <div class="row permanent" id="row-report">
+    <div class="cells">
+      <span class="cell sent" data-k="rep-sent" data-pair="rep-notsent">✔ прислан</span>
+      <span class="cell notsent" data-k="rep-notsent" data-pair="rep-sent">✘ не прислан</span>
+    </div>
+    <div class="task" contenteditable="true" spellcheck="false">Рапорт о ДЗ<small>постоянный пункт</small></div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn gray" onclick="resetAll()">Сбросить отметки (новая неделя)</button>
+    <button class="btn" onclick="window.print()">Печать / PDF</button>
+  </div>
+</main>
+<footer>Шаблон электронного дневника · отметки хранятся в браузере этого устройства</footer>
+
+<script>
+const KEY = 'ownit_diary_v2';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+function save() { localStorage.setItem(KEY, JSON.stringify(st)); }
+
+/* 10 пунктов ДЗ */
+const list = document.getElementById('hwlist');
+let rows = '';
+for (let i = 1; i <= 10; i++) {
+  rows += `
+  <div class="row" id="row-${i}">
+    <div class="cells">
+      <span class="cell done" data-k="hw${i}-done" data-pair="hw${i}-not">✔ сделано</span>
+      <span class="cell not" data-k="hw${i}-not" data-pair="hw${i}-done">✘ не сделано</span>
+    </div>
+    <div class="task" contenteditable="true" spellcheck="false" data-t="task${i}">пункт ${i} дз</div>
+  </div>`;
+}
+list.innerHTML = rows;
+
+/* клетки — взаимоисключающие */
+document.querySelectorAll('.cell').forEach(c => {
+  if (st[c.dataset.k]) c.classList.add('on');
+  c.addEventListener('click', () => {
+    const on = !c.classList.contains('on');
+    c.classList.toggle('on', on);
+    st[c.dataset.k] = on;
+    if (on && c.dataset.pair) {
+      const p = document.querySelector(`[data-k="${c.dataset.pair}"]`);
+      if (p) { p.classList.remove('on'); st[c.dataset.pair] = false; }
+    }
+    save();
+  });
+});
+
+/* метки урока: отмена/каникулы приглушают список */
+function dimAll() {
+  const dim = ['lesson-cancel', 'lesson-vac'].some(k => st[k]);
+  document.body.classList.toggle('lesson-off', dim);
+}
+document.querySelectorAll('.chip').forEach(c => {
+  if (st[c.dataset.k]) c.classList.add('on');
+  c.addEventListener('click', () => {
+    c.classList.toggle('on');
+    st[c.dataset.k] = c.classList.contains('on');
+    if (c.dataset.dim) dimAll();
+    save();
+  });
+});
+dimAll();
+
+/* редактируемые тексты и поля шапки */
+document.querySelectorAll('.task[data-t]').forEach(t => {
+  if (st[t.dataset.t]) t.innerHTML = st[t.dataset.t];
+  t.addEventListener('blur', () => { st[t.dataset.t] = t.innerHTML; save(); });
+});
+document.querySelectorAll('.meta input').forEach(i => {
+  if (st[i.dataset.k]) i.value = st[i.dataset.k];
+  i.addEventListener('input', () => { st[i.dataset.k] = i.value; save(); });
+});
+
+function resetAll() {
+  if (!confirm('Сбросить все отметки? Тексты пунктов и имя сохранятся.')) return;
+  document.querySelectorAll('.cell.on,.chip.on').forEach(x => x.classList.remove('on'));
+  document.body.classList.remove('lesson-off');
+  for (const k of Object.keys(st)) {
+    if (/^(hw\d+|diary|rep|lesson)-/.test(k)) delete st[k];
+  }
+  save();
+}
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61ce16fcbbeb6e4',t:'MTc5NTkwNTY5Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61ce16fcbbeb6e4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
