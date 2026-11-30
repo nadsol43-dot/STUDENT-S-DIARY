@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Электронный дневник ученика</title>
-<style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=WV_ExoMtn9PH9fagwYswme_S5BEhgmB6vyrpm-TPP46eqrmh89dlOEYEcN2Xgq4RtlaVl3nUJX5VdBXj7iD4BVbPbPNSPP_X7PB3tXah39Stisjk1QSHRVB0OYCJwpYjW2CZ4XocJt294pVnRJdx_A" charset="UTF-8"></script><style>
 :root{--navy:#142237;--blue:#287cb4;--teal:#1ba69e;--purple:#7656b5;--cream:#f6f5f0;--ink:#0e1a28;--muted:#45566c;--green:#167750;--red:#b64242;--amber:#b07a1e}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5;font-size:16px}
@@ -101,6 +101,7 @@ footer{max-width:820px;margin:0 auto;padding:0 16px 40px;font-size:13.5px;color:
 <footer>Шаблон электронного дневника · отметки хранятся в браузере этого устройства</footer>
 
 <script>
+const FORM = 'https://forms.yandex.ru/u/6b0dfbf6aeb352ab9d71fc86'; // приём рапортов; очистите, чтобы вернуться к MEGA
 const STUDENTS = {
   taya:    { name: 'Taya',    mega: 'https://mega.nz/filerequest/oOApNrhQ0sA', doc: 'https://docs.google.com/document/d/e/2PACX-1vTSgzLs7kCciWC9zHV_azxtzXN75linzIh_2YK4EAtbqBJ2uq_IBnpV19KTcsQOb4lr2o1X5usZqext/pub?embedded=true' },
   ksenia:  { name: 'Ksenia',  mega: 'https://mega.nz/filerequest/e4s26kyp1fk', doc: 'https://docs.google.com/document/d/e/2PACX-1vTMw3sJXCm_S-n-H1WXBagjaP7OLH4Tt8MtAfX7xBaqidH_vddrBbc42_KwZY0p4E0G1REheUBTw5PJ/pub?embedded=true' },
@@ -179,9 +180,10 @@ if (ME) {
   const nameInp = document.getElementById('f-name');
   nameInp.value = ME.name; nameInp.readOnly = true;
   st['name'] = ME.name; save();
-  if (ME.mega) {
+  const repLink = FORM || ME.mega;
+  if (repLink) {
     const b = document.getElementById('sendrep');
-    b.href = ME.mega; b.hidden = false;
+    b.href = repLink; b.hidden = false;
   }
   if (ME.doc) {
     document.getElementById('hwframe').src = ME.doc;
@@ -199,6 +201,6 @@ function resetAll() {
   save();
 }
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62d24ccbe9a13b8',t:'MTc5NjA3NjIyMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62d24ccbe9a13b8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62d7fba9e70f103',t:'MTc5NjA3OTk0Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62d7fba9e70f103',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
