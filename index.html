@@ -31,6 +31,11 @@ body.lesson-off .row{opacity:.55}
 .chip.cancel.on{background:var(--red);border-color:var(--red);color:#fff}
 .chip.vac.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .chip.pay.on{background:var(--amber);border-color:var(--amber);color:#fff}
+.hwdoc{background:#fff;border-radius:12px;border-left:5px solid var(--amber);margin:14px 0;overflow:hidden}
+.hwdoc-head{padding:10px 16px;font-weight:bold;color:var(--navy);border-bottom:1px solid #eef1f5}
+.hwdoc iframe{width:100%;height:340px;border:none;display:block}
+.sendbtn{background:var(--teal);color:#fff;text-decoration:none;border-radius:10px;padding:8px 14px;font-weight:bold;font-size:13.5px;white-space:nowrap}
+.sendbtn:hover{background:#148f88}
 .sect{color:var(--navy);font-size:19px;border-bottom:3px solid var(--teal);padding-bottom:4px;margin:26px 0 10px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
 .btn{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-weight:bold;font-size:14px;cursor:pointer;font-family:Arial}
@@ -61,6 +66,11 @@ footer{max-width:820px;margin:0 auto;padding:0 16px 40px;font-size:13.5px;color:
     Текст пункта можно изменить — нажми на него и впиши задание. Отметки сохраняются на этом устройстве.
   </div>
 
+  <div class="hwdoc" id="hwdoc" hidden>
+    <div class="hwdoc-head">📋 Домашнее задание от учителя</div>
+    <iframe id="hwframe" src="" title="Домашнее задание"></iframe>
+  </div>
+
   <div class="sect">Домашнее задание</div>
   <div id="hwlist"></div>
 
@@ -80,6 +90,7 @@ footer{max-width:820px;margin:0 auto;padding:0 16px 40px;font-size:13.5px;color:
       <span class="cell notsent" data-k="rep-notsent" data-pair="rep-sent">✘ не прислан</span>
     </div>
     <div class="task" contenteditable="true" spellcheck="false">Рапорт о ДЗ<small>постоянный пункт</small></div>
+    <a class="sendbtn" id="sendrep" href="#" target="_blank" rel="noopener" hidden>📤 Отправить рапорт</a>
   </div>
 
   <div class="toolbar">
@@ -90,7 +101,19 @@ footer{max-width:820px;margin:0 auto;padding:0 16px 40px;font-size:13.5px;color:
 <footer>Шаблон электронного дневника · отметки хранятся в браузере этого устройства</footer>
 
 <script>
-const KEY = 'ownit_diary_v2';
+const STUDENTS = {
+  taya:    { name: 'Taya',    mega: 'https://mega.nz/filerequest/oOApNrhQ0sA', doc: 'https://docs.google.com/document/d/e/2PACX-1vTSgzLs7kCciWC9zHV_azxtzXN75linzIh_2YK4EAtbqBJ2uq_IBnpV19KTcsQOb4lr2o1X5usZqext/pub?embedded=true' },
+  ksenia:  { name: 'Ksenia',  mega: 'https://mega.nz/filerequest/e4s26kyp1fk', doc: 'https://docs.google.com/document/d/e/2PACX-1vTMw3sJXCm_S-n-H1WXBagjaP7OLH4Tt8MtAfX7xBaqidH_vddrBbc42_KwZY0p4E0G1REheUBTw5PJ/pub?embedded=true' },
+  sophia:  { name: 'Sophia',  mega: 'https://mega.nz/filerequest/x5diX4ThoS0', doc: 'https://docs.google.com/document/d/e/2PACX-1vQeLFVlTXcZttoLU4CmWuCwSdkU1mffgqFh8i5YAltIMxgvWkv-eutMeSto8Sfewq-dEU76CeMAL4hX/pub?embedded=true' },
+  liza:    { name: 'Liza',    mega: 'https://mega.nz/filerequest/5wp1Qi8KEI8', doc: 'https://docs.google.com/document/d/e/2PACX-1vTwXpXVmgTRonpnrUm8Da4bCDUoFUVkY6q9MoqP7vp4ShcENpy2xnT8oNqaebJdqodCoyxhXmLRSzEy/pub?embedded=true' },
+  artemiy: { name: 'Artemiy', mega: 'https://mega.nz/filerequest/wfxsILlCT4Q', doc: 'https://docs.google.com/document/d/e/2PACX-1vRiGFqKCWefW2hUh8ZnUuoTFmlGiLGi5-mRvsyUjnFkM3gdO0bXQJlU383nPpg2lnnc21Zzana4xsVg/pub?embedded=true' },
+  fedor:   { name: 'Fedor',   mega: 'https://mega.nz/filerequest/Grph-hAAiTg', doc: 'https://docs.google.com/document/d/e/2PACX-1vQAzOsVnVdoh8ns22WwbNB4b7xVBhhAVwAkeOvyaHup6-9m7tQaiaEJwWpU2jkPvzhy_lfyRc0Y4EAk/pub?embedded=true' },
+  ira:     { name: 'Ira',     mega: 'https://mega.nz/filerequest/3GVJvnVKKDY', doc: 'https://docs.google.com/document/d/e/2PACX-1vSSpPV1bh-lxV4aH6t7s1MdY2DyCBu9e2Ku550fbOQuWQMDv8AUorth76X7Gc6Y8ywdT4qmes9G4KNO/pub?embedded=true' },
+  vera:    { name: 'Vera',    mega: 'https://mega.nz/filerequest/bETNn4V6NYQ', doc: 'https://docs.google.com/document/d/e/2PACX-1vRwjToupnoG6UZ0d6QCjTv-49fr8Ek1aGFD-3ceYhLC1yAAy49ycPuBPakV7dFqIhqAbORax8tTMCBq/pub?embedded=true' }
+};
+const U = new URLSearchParams(location.search).get('u');
+const ME = U && STUDENTS[U.toLowerCase()] ? STUDENTS[U.toLowerCase()] : null;
+const KEY = 'ownit_diary_v2' + (U ? '_' + U.toLowerCase() : '');
 let st = {};
 try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
 function save() { localStorage.setItem(KEY, JSON.stringify(st)); }
@@ -151,6 +174,21 @@ document.querySelectorAll('.meta input').forEach(i => {
   i.addEventListener('input', () => { st[i.dataset.k] = i.value; save(); });
 });
 
+/* персональная ссылка ?u=имя: подставить имя и включить кнопку рапорта */
+if (ME) {
+  const nameInp = document.getElementById('f-name');
+  nameInp.value = ME.name; nameInp.readOnly = true;
+  st['name'] = ME.name; save();
+  if (ME.mega) {
+    const b = document.getElementById('sendrep');
+    b.href = ME.mega; b.hidden = false;
+  }
+  if (ME.doc) {
+    document.getElementById('hwframe').src = ME.doc;
+    document.getElementById('hwdoc').hidden = false;
+  }
+}
+
 function resetAll() {
   if (!confirm('Сбросить все отметки? Тексты пунктов и имя сохранятся.')) return;
   document.querySelectorAll('.cell.on,.chip.on').forEach(x => x.classList.remove('on'));
@@ -161,6 +199,6 @@ function resetAll() {
   save();
 }
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61ce16fcbbeb6e4',t:'MTc5NTkwNTY5Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61ce16fcbbeb6e4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62d24ccbe9a13b8',t:'MTc5NjA3NjIyMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62d24ccbe9a13b8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
